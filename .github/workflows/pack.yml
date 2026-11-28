@@ -1,0 +1,41 @@
+
+name: Pack
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    name: Pack
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Pack
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+
+          dotnet pack \
+            src/Amiasea.Tannin.Data.Common/Amiasea.Tannin.Data.Common.csproj \
+            --configuration Release \
+            --output artifacts/packages \
+            -p:PackageVersion="$version"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-package
+          path: artifacts/packages/*.nupkg
+          if-no-files-found: error
+          retention-days: 30
